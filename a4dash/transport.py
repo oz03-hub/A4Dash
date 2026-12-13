@@ -94,6 +94,12 @@ def _matches(req: bytes, resp: bytes) -> bool:
     return True
 
 
+# Minimum pause between the adapter's prompt and our next command. Without it the
+# clone dropped ~1% of requests and then locked up for good (did_scan, 2026-12-13);
+# with 20 ms it handled 1000+ requests with no drops.
+MIN_GAP_S = 0.020
+
+
 class Elm327:
     def __init__(self, port: str | None = None, trace: bool = False):
         if port is None:
@@ -103,6 +109,7 @@ class Elm327:
             port = ports[0]
         self.port = port
         self.ser = open_port(port)
+        self._last_rx = 0.0
         self.trace: TextIO | None = None
         if trace:
             root = Path(__file__).resolve().parent.parent / "logs"
@@ -119,6 +126,9 @@ class Elm327:
 
     def _write(self, cmd: str) -> None:
         check_read_only(cmd)
+        wait = MIN_GAP_S - (time.monotonic() - self._last_rx)
+        if wait > 0:
+            time.sleep(wait)
         self.ser.reset_input_buffer()
         self._log("TX", cmd)
         self.ser.write((cmd + "\r").encode("ascii"))
@@ -134,6 +144,7 @@ class Elm327:
                 buf += chunk
                 if b">" in buf:
                     break
+        self._last_rx = time.monotonic()
         text = buf.decode("ascii", errors="replace")
         self._log("RX", text)
         return text.replace(">", ""), b">" in buf

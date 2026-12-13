@@ -3,7 +3,7 @@
 
 The ECU answers NRC 31 (request out of range) for DIDs it doesn't have, so a
 read of every DID in a range tells us exactly what exists. Read-only (22 only).
-~70 ms per DID on the current adapter: the default ranges (1536 DIDs) take ~2 min.
+~140 ms per unsupported DID on the current adapter: the default ranges take ~4 min.
 
     uv run tools/did_scan.py                          # default ranges
     uv run tools/did_scan.py --ranges 1000-10FF,F400-F4FF
@@ -39,7 +39,7 @@ def parse_ranges(spec: str) -> list[int]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ranges", default=DEFAULT_RANGES, help=f"hex ranges (default {DEFAULT_RANGES})")
-    ap.add_argument("--gap", type=float, default=0.0, help="pause between requests, ms (clone stability)")
+    ap.add_argument("--gap", type=float, default=0.0, help="extra pause between requests, ms (transport already waits 20 ms)")
     args = ap.parse_args()
     dids = parse_ranges(args.ranges)
 
