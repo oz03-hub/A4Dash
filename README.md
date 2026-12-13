@@ -52,6 +52,8 @@ Don't leave the adapter plugged in with the car off for days — it draws from t
 | `tools/read_basic.py` | Live standard OBD values via python-OBD, DTC read, optional CSV |
 | `tools/bench.py` | Request latency under different adapter settings |
 | `tools/did_test.py` | ECU identification, Mode 22 timing, multi-DID requests via `a4dash.transport` |
+| `tools/did_scan.py` | Finds every supported Mode 22 DID in given ranges |
+| `tools/record.py` | Streaming recorder for dashboard development: `logs/rec_<time>/` |
 | `tools/did_probe.py` | Tries candidate Mode 22 DIDs (boost, knock, fuel pressures, ...) and shows each formula's decode |
 
 All tools lock the adapter port, so only one runs at a time.
