@@ -158,6 +158,10 @@ class Elm327:
     def request(self, data: bytes | str, timeout: float = 2.0) -> bytes:
         """Send one request to the engine ECU, return the matching positive response."""
         req = bytes.fromhex(data) if isinstance(data, str) else data
+        if len(req) > 7:
+            # The clone can't send multi-frame requests: it silently truncates to 7 bytes
+            # (seen on the car: 22 + 4 DIDs came back with only 3). So max 3 DIDs per 22 request.
+            raise ValueError(f"request {req.hex()} is {len(req)} bytes; this adapter sends at most 7")
         cmd = req.hex().upper()
         self._write(cmd)
         asm = IsoTpAssembler(ECU_RX)

@@ -117,14 +117,6 @@ def main() -> int:
 
     log(f"\n{len(supported)}/{len(CANDIDATES)} DIDs answered: " + " ".join(f"{d:04X}" for d in supported))
 
-    log("\n[request size] can this adapter send more than 3 DIDs (multi-frame request)?")
-    for req in ("22F187F189F191", "22F187F189F191F1A2"):
-        try:
-            r = elm.request(req, timeout=3.0)
-            log(f"  {len(req) // 4} DIDs ({len(req) // 2} bytes): OK, {len(r)} bytes back")
-        except (NoResponse, NegativeResponse) as e:
-            log(f"  {len(req) // 4} DIDs ({len(req) // 2} bytes): {e}")
-
     log("\nreference again: " + reference(elm))
     elm.close()
     log(f"\nSaved: {log.path}")
