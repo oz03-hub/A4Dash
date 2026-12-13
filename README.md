@@ -52,6 +52,7 @@ Don't leave the adapter plugged in with the car off for days — it draws from t
 | `tools/read_basic.py` | Live standard OBD values via python-OBD, DTC read, optional CSV |
 | `tools/bench.py` | Request latency under different adapter settings |
 | `tools/did_test.py` | ECU identification, Mode 22 timing, multi-DID requests via `a4dash.transport` |
+| `tools/did_probe.py` | Tries candidate Mode 22 DIDs (boost, knock, fuel pressures, ...) and shows each formula's decode |
 
 All tools lock the adapter port, so only one runs at a time.
 
@@ -60,7 +61,6 @@ All tools lock the adapter port, so only one runs at a time.
 - So throughput comes from packing: up to 6 PIDs per Mode 01 request, several DIDs per Mode 22 request.
 - Engine ECU: `EV_ECM20TFS011`, part `8K5907115Q`, SW `0003`. Mode 22 works in the default session
   and accepts multiple DIDs per request.
-| `tools/did_probe.py` | Tries candidate Mode 22 DIDs (boost, knock, fuel pressures, ...) and shows each formula's decode |
 
 ECU family: Bosch MED17.1 (EA888 Gen2). No DID list is verified for it, so `did_probe.py` tests
 candidates taken from related VAG ECUs (bri3d/VW_Flash Simos18 list, OBDb Audi-A5/Q5).
