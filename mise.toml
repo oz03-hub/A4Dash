@@ -1,0 +1,7 @@
+[tools]
+python = "3.13"
+uv = "latest"
+
+[settings]
+# auto-activate the .venv that uv creates when you cd into the project
+python.uv_venv_auto = true
