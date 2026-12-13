@@ -146,6 +146,10 @@ class Elm327:
             lines = lines[1:]
         return "\n".join(lines)
 
+    def alive(self, timeout: float = 1.0) -> bool:
+        """Does the adapter still answer a plain AT command? (The clone sometimes locks up.)"""
+        return "ELM" in self.at("ATI", timeout).upper()
+
     def _init_adapter(self) -> None:
         self.ser.write(b"\r\r")
         time.sleep(0.3)

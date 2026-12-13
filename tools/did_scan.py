@@ -39,11 +39,12 @@ def parse_ranges(spec: str) -> list[int]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ranges", default=DEFAULT_RANGES, help=f"hex ranges (default {DEFAULT_RANGES})")
+    ap.add_argument("--gap", type=float, default=0.0, help="pause between requests, ms (clone stability)")
     args = ap.parse_args()
     dids = parse_ranges(args.ranges)
 
     try:
-        elm = Elm327()
+        elm = Elm327(trace=True)
     except (PortBusy, PermissionError, NoResponse) as e:
         print(e)
         return 2
@@ -70,13 +71,24 @@ def main() -> int:
             except NoResponse:
                 timeouts += 1
                 consecutive_timeouts += 1
-                if consecutive_timeouts >= 10:
-                    print(f"\n10 timeouts in a row at {did:04X}: car asleep or adapter unplugged? Stopping.")
+                print(f"\r{'':<40}\r  {did:04X}  no reply", flush=True)
+                if not elm.alive():
+                    print(f"\nAdapter stopped answering at {did:04X} (it locks up now and then).\n"
+                          f"Unplug its USB cable for 5 s, plug back in, then resume with:\n"
+                          f"  uv run tools/did_scan.py --ranges {did:04X}-{dids[-1]:04X}")
                     break
+                if consecutive_timeouts >= 10:
+                    print(f"\n10 timeouts in a row at {did:04X}: car asleep? Stopping.")
+                    break
+            if args.gap:
+                time.sleep(args.gap / 1000)
             if i % 32 == 0:
                 done = (i + 1) / len(dids)
                 print(f"\r  {did:04X}  {done:5.1%}  found {found}", end="", flush=True)
-    elm.close()
+    try:
+        elm.close()
+    except Exception:
+        pass
     print(f"\n\nDone in {time.monotonic() - t0:.0f} s: {found} DIDs found, "
           f"negative responses {', '.join(f'NRC {k:02X} x{v}' for k, v in nrcs.items()) or 'none'}, "
           f"timeouts {timeouts}")
