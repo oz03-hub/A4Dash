@@ -39,6 +39,31 @@ Every probe run writes a log to `logs/`.
 
 Don't leave the adapter plugged in with the car off for days — it draws from the battery.
 
+## Dashboard
+
+```bash
+uv run a4dash                 # connection check, then live dashboard in a browser tab
+uv run a4dash --replay        # play back the newest logs/rec_* session (or --replay logs/rec_...)
+uv run a4dash --check         # connection check in the terminal only
+```
+
+Launch from anywhere with an alias (uses the venv's script, so mise/uv needn't be on PATH):
+
+```bash
+alias a4dash='~/Documents/A4Dash/.venv/bin/a4dash'
+```
+
+- Serves on `http://127.0.0.1:8765` only and opens a Firefox tab. Quit with the Quit button or Ctrl-C.
+- **Connection check** before going live: USB port -> permissions -> port free -> adapter answers ->
+  battery voltage -> engine ECU answers, each with a fix hint. It retries on its own (plug the
+  adapter in or turn the ignition on and it goes live). "Open replay" works without the car.
+- **Live**: tiles in imperial units (boost psi = charge pressure - baro, °F, mph, psi), 60 s boost
+  and RPM trends; fast signals ~1.4 Hz, slow ones every ~5 s. Tiles grey out when stale, amber
+  with "out of range" past a threshold. Knock candidates are shown raw and marked unverified.
+- **Record** switch writes a `logs/rec_*` session (same format as `tools/record.py`, no snapshot).
+- If the adapter locks up, is unplugged, or the car stops answering, it drops back to the checklist
+  with the reason.
+
 ## Notes
 - Everything here is read-only: no codes are cleared, nothing is written to any module.
 - Standard OBD (Mode 01) gives the basics. Audi-specific data (real boost, knock retard per
@@ -54,6 +79,8 @@ Don't leave the adapter plugged in with the car off for days — it draws from t
 | `tools/did_test.py` | ECU identification, Mode 22 timing, multi-DID requests via `a4dash.transport` |
 | `tools/did_scan.py` | Finds every supported Mode 22 DID in given ranges |
 | `tools/record.py` | Streaming recorder for dashboard development: `logs/rec_<time>/` |
+| `a4dash` | The dashboard (see above); `uv run pytest` runs the tests |
+| `tools/make_synthetic.py` | Writes a SYNTHETIC drive to `logs/rec_*_synthetic/` for UI work without the car (made-up values) |
 | `tools/did_probe.py` | Tries candidate Mode 22 DIDs (boost, knock, fuel pressures, ...) and shows each formula's decode |
 
 All tools lock the adapter port, so only one runs at a time.

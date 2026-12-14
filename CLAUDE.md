@@ -28,12 +28,21 @@ Verified/candidate DIDs with formulas: `a4dash/dids.py`. Simos18 DIDs (2xxx/39xx
 - `a4dash/transport.py` - `Elm327`: headers on, own ISO-TP reassembly, 7F xx 78 handling, reply/request
   matching (stale replies discarded), `request()`, `query_pids()`, `read_did()`, optional raw trace.
 - `a4dash/dids.py` - DID table (key, unit, decoder, verified status) + list of unidentified candidates.
-- `tools/record.py` - streaming recorder -> `logs/rec_<time>/` (meta.json, snapshot.csv, samples.jsonl,
-  events.jsonl). Intended as the data source for dashboard development and replay.
+- `a4dash/signals.py` - Mode 01 PIDs, candidate DIDs, FAST/SLOW polling plan, `decode()`, `poll_cycle()`.
+  Shared by the recorder and the dashboard; data is keyed by signal key, not group.
+- `a4dash/recording.py` - `Recording` writer for `logs/rec_<time>/` (meta.json, samples.jsonl, events.jsonl).
+- `tools/record.py` - streaming recorder (adds snapshot.csv of all 324 DIDs).
+- Dashboard (`a4dash` console script, NiceGUI on 127.0.0.1:8765, opens a browser tab):
+  `precheck.py` staged connection check (also `a4dash --check`), `controller.py` state machine
+  (checking/precheck/live/replay, auto-retry; GUI-independent), `sources.py` `State` + `LiveSource`
+  (the only thread touching the adapter) + `ReplaySource`, `units.py` imperial + derived boost psi,
+  `tiles.py` what's shown, `app.py` the page. Updates every 1-2 s are fine for the user.
+- Tests: `uv run pytest` (decode regression against recordings, fake-adapter live/record/failure,
+  controller flow).
 - `tools/probe_adapter.py`, `read_basic.py` (python-OBD), `bench.py`, `did_test.py`, `did_probe.py`,
   `did_scan.py` - bring-up/diagnostic tools; their findings are summarised above.
 
 ## Next
-Dashboard GUI fed by a reader thread -> queue; develop against a replay of a `logs/rec_*` session.
+Dashboard draft done (needs its first on-car run: precheck with adapter, live, Record -> replay).
 Identify candidate DIDs (knock retard 10E2-10E5?, boost cmd 1149 scaling) from a recorded drive.
 Adapter is the throughput bottleneck (~10-20 values/s per fast signal set); an STN-based adapter would help.
